@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+ruff>=0.5
+pillow>=10        # tests + tools/make_icon.py
+pyinstaller>=6    # building the .exe

@@ -1,0 +1,28 @@
+# Tool configuration only (the app is run / packaged from the repository root, it is not a pip package yet).
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+extend-exclude = ["build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E501",   # long lines are fine up to the formatter / readability limit
+    "E701", "E702", "E731", "E741",   # E741: `l` is the usual name for a card layout in the UI code
+    "B008", "B905", "B007", "B023",   # B023: the render workers intentionally close over loop-local state
+    "UP007", "UP006", "UP035", "UP045",   # keep typing syntax compatible with older style used across the code base
+    "UP037", "UP015",
+    "I001",   # import sorting is not enforced yet
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "ffmpeg: needs ffmpeg + ffprobe on the PATH (rendering tests)",
+    "gui: needs PySide6 (runs offscreen)",
+]

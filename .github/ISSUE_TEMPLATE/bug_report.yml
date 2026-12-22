@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options: [Clip Remix, B-Roll Editor, Batch Queue, Start-up / other]
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Processing log
+      description: Paste the text from the Processing Log (and the Check Plan warnings for the B-Roll Editor).
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown bottom-left in the app (for example v0.2.0)
+  - type: input
+    id: system
+    attributes:
+      label: Windows version, GPU and driver version

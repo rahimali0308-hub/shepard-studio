@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Build output
+build/
+dist/
+*.spec
+selftest.txt
+
+# FFmpeg binaries are NOT stored in git (large + their own licence): see README
+bin/
+ffmpeg*.exe
+ffprobe*.exe
+
+# Media and render leftovers
+*.mp4
+*.mov
+*.mkv
+*.mp3
+*.wav
+*_plan.csv
+.shepard_tmp*/
+shepard_*/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local settings and secrets must never be committed
+.env
+*.local.json

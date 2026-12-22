@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Tag must match the version in the code
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          $code = (Select-String -Path studio/__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          if ($tag -ne $code) { Write-Error "Tag v$tag does not match studio/__init__.py ($code)"; exit 1 }
+      - name: Install
+        run: pip install -r requirements.txt pyinstaller
+      - name: Build (keep these flags in sync with build_exe.bat)
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name ShepardAutomation --icon assets/shepard.ico --paths .
+          --add-data "assets;assets"
+          --hidden-import studio.core --hidden-import studio.shell --hidden-import studio.ui_kit
+          --hidden-import shepard_engine --hidden-import broll_engine --hidden-import modules
+          --hidden-import modules.clip_remix --hidden-import modules.broll_editor --hidden-import modules.batch_queue
+          --collect-submodules modules --collect-all rapidocr_onnxruntime shepard_automation.py
+      - name: Test the finished exe
+        shell: pwsh
+        run: |
+          Start-Process -FilePath dist/ShepardAutomation/ShepardAutomation.exe -ArgumentList "--selftest" -Wait
+          Get-Content dist/ShepardAutomation/selftest.txt
+          if (-not (Select-String -Path dist/ShepardAutomation/selftest.txt -Pattern "SELFTEST OK")) { exit 1 }
+      - name: Package
+        shell: pwsh
+        run: |
+          Remove-Item dist/ShepardAutomation/selftest.txt
+          Copy-Item README.md, LICENSE -Destination dist/ShepardAutomation
+          Compress-Archive -Path dist/ShepardAutomation/* -DestinationPath "ShepardStudio-${{ github.ref_name }}-windows.zip"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ShepardStudio-${{ github.ref_name }}-windows.zip
+          generate_release_notes: true
