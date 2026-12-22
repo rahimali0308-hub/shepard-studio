@@ -1,5 +1,5 @@
 # Runtime
-PySide6>=6.6
+PySide6>=6.12.1
 
 # Optional - only needed for "Auto-Delete Clips With Editor Text" (Clip Remix)
 rapidocr-onnxruntime
